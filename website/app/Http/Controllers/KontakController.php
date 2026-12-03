@@ -10,9 +10,8 @@ class KontakController extends Controller
     public function index()
     {
         $jam = [
-            ['hari' => 'Senin – Kamis', 'jam' => '07.00 – 15.00', 'libur' => false],
-            ['hari' => 'Jumat', 'jam' => '07.00 – 11.30', 'libur' => false],
-            ['hari' => 'Sabtu & Minggu', 'jam' => 'LIBUR PELAYANAN', 'libur' => true],
+            ['hari' => 'Senin – Sabtu', 'jam' => '07.00 – 15.30', 'libur' => false],
+            ['hari' => 'Minggu', 'jam' => 'LIBUR PELAYANAN', 'libur' => true],
         ];
 
         $medsos = [

@@ -61,7 +61,7 @@
           <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h6"/><path d="M19 2v6"/><path d="M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/><circle cx="9" cy="9" r="2"/></svg>
         </span>
         <strong>Klik atau seret foto ke sini</strong>
-        <small>Mendukung JPG, JPEG, PNG (Maks 5 MB)</small>
+        <small>Foto akan dipotong ke ukuran kartu 16:9 (JPG, PNG, maks. 5 MB)</small>
       </div>
 
       <div class="dz-pratinjau" id="dzPratinjau" @if (!$fotoAwal) hidden @endif>
@@ -96,6 +96,32 @@
     </button>
   </div>
 </form>
+
+<div class="crop-overlay" id="cropOverlay" hidden>
+  <section class="crop-dialog" role="dialog" aria-modal="true" aria-labelledby="cropJudul">
+    <div class="crop-header">
+      <div>
+        <h2 id="cropJudul">Sesuaikan Foto Dokumentasi</h2>
+        <p>Geser foto di dalam bingkai atau gunakan tombol zoom. Bagian di dalam bingkai yang akan tampil di galeri.</p>
+      </div>
+      <button type="button" class="crop-tutup" id="tutupCrop" aria-label="Tutup">×</button>
+    </div>
+    <div class="crop-area" id="cropArea">
+      <canvas id="cropCanvas" width="1200" height="800" aria-label="Pratinjau dan bingkai potongan foto 16 banding 9"></canvas>
+    </div>
+    <div class="crop-tools" aria-label="Pengaturan foto">
+      <button type="button" id="perkecilCrop">− Perkecil</button>
+      <button type="button" id="perbesarCrop">+ Perbesar</button>
+      <button type="button" id="putarKiriCrop">↶ Putar</button>
+      <button type="button" id="putarKananCrop">↷ Putar</button>
+      <button type="button" id="resetCrop">Atur Ulang</button>
+    </div>
+    <div class="crop-aksi">
+      <button type="button" class="crop-batal" id="batalCrop">Batal</button>
+      <button type="button" class="crop-terapkan" id="terapkanCrop">Gunakan Foto</button>
+    </div>
+  </section>
+</div>
 </div>
 
 @push('scripts')
@@ -111,15 +137,33 @@
     const gambar    = document.getElementById('dzGambar');
     const nama      = document.getElementById('dzNama');
     const pesan     = document.getElementById('fotoPesan');
+    const overlay   = document.getElementById('cropOverlay');
+    const areaCrop  = document.getElementById('cropArea');
+    const canvas    = document.getElementById('cropCanvas');
+    const tombolPakai = document.getElementById('terapkanCrop');
+    const konteks   = canvas.getContext('2d');
+    const kotakCrop = { x: 60, y: 96.25, width: 1080, height: 607.5 };
 
     const srcAwal  = gambar.getAttribute('src') || '';
     const namaAwal = nama.textContent;
-    let urlObjek = null;
+    let urlPratinjau = null;
+    let urlSumber = null;
+    let fileTerpilih = null;
+    let gambarSumber = null;
+    let zoom = 1;
+    let zoomAwal = 1;
+    let rotasi = 0;
+    let geserX = 0;
+    let geserY = 0;
+    let pointer = null;
 
-    function kembaliAwal() {
+    function pulihkanFoto() {
       input.value = '';
-      if (urlObjek) { URL.revokeObjectURL(urlObjek); urlObjek = null; }
-
+      fileTerpilih = null;
+      if (urlPratinjau) {
+        URL.revokeObjectURL(urlPratinjau);
+        urlPratinjau = null;
+      }
       if (srcAwal) {
         gambar.src = srcAwal;
         nama.textContent = namaAwal;
@@ -139,30 +183,219 @@
       return '';
     }
 
-    function tampilkan() {
+    function renderCrop() {
+      if (!gambarSumber || !konteks) return;
+      const putarSamping = Math.abs(rotasi % 180) === 90;
+      const lebarPutar = putarSamping ? gambarSumber.naturalHeight : gambarSumber.naturalWidth;
+      const tinggiPutar = putarSamping ? gambarSumber.naturalWidth : gambarSumber.naturalHeight;
+      const skala = Math.max(kotakCrop.width / lebarPutar, kotakCrop.height / tinggiPutar) * zoom;
+      const gambarLebar = gambarSumber.naturalWidth * skala;
+      const gambarTinggi = gambarSumber.naturalHeight * skala;
+      const lebarPutarTampil = lebarPutar * skala;
+      const tinggiPutarTampil = tinggiPutar * skala;
+      geserX = Math.max(-(lebarPutarTampil - kotakCrop.width) / 2,
+        Math.min((lebarPutarTampil - kotakCrop.width) / 2, geserX));
+      geserY = Math.max(-(tinggiPutarTampil - kotakCrop.height) / 2,
+        Math.min((tinggiPutarTampil - kotakCrop.height) / 2, geserY));
+      const tengahX = kotakCrop.x + kotakCrop.width / 2 + geserX;
+      const tengahY = kotakCrop.y + kotakCrop.height / 2 + geserY;
+
+      konteks.clearRect(0, 0, canvas.width, canvas.height);
+      konteks.fillStyle = '#080d16';
+      konteks.fillRect(0, 0, canvas.width, canvas.height);
+      konteks.save();
+      konteks.translate(tengahX, tengahY);
+      konteks.rotate(rotasi * Math.PI / 180);
+      konteks.drawImage(gambarSumber, -gambarLebar / 2, -gambarTinggi / 2, gambarLebar, gambarTinggi);
+      konteks.restore();
+
+      konteks.fillStyle = 'rgba(3, 9, 18, 0.58)';
+      konteks.fillRect(0, 0, canvas.width, kotakCrop.y);
+      konteks.fillRect(0, kotakCrop.y + kotakCrop.height, canvas.width, canvas.height - kotakCrop.y - kotakCrop.height);
+      konteks.fillRect(0, kotakCrop.y, kotakCrop.x, kotakCrop.height);
+      konteks.fillRect(kotakCrop.x + kotakCrop.width, kotakCrop.y,
+        canvas.width - kotakCrop.x - kotakCrop.width, kotakCrop.height);
+
+      konteks.strokeStyle = '#42a5f5';
+      konteks.lineWidth = 3;
+      konteks.strokeRect(kotakCrop.x, kotakCrop.y, kotakCrop.width, kotakCrop.height);
+      konteks.fillStyle = '#42a5f5';
+      [
+        [kotakCrop.x, kotakCrop.y],
+        [kotakCrop.x + kotakCrop.width, kotakCrop.y],
+        [kotakCrop.x, kotakCrop.y + kotakCrop.height],
+        [kotakCrop.x + kotakCrop.width, kotakCrop.y + kotakCrop.height],
+      ].forEach(function (titik) {
+        konteks.fillRect(titik[0] - 6, titik[1] - 6, 12, 12);
+      });
+    }
+
+    function perbaruiZoom(nilai) {
+      zoom = Math.max(1, Math.min(4, zoom + nilai));
+      renderCrop();
+    }
+
+    function putarFoto(derajat) {
+      rotasi = (rotasi + derajat + 360) % 360;
+      geserX = 0;
+      geserY = 0;
+      renderCrop();
+    }
+
+    function aturUlangCrop() {
+      zoom = zoomAwal;
+      rotasi = 0;
+      geserX = 0;
+      geserY = 0;
+      renderCrop();
+    }
+
+    function mulaiCrop(file) {
       pesan.textContent = '';
       zona.classList.remove('is-error');
-
-      const file = input.files[0];
-      if (!file) { kembaliAwal(); return; }
-
       const salah = periksa(file);
       if (salah) {
-        kembaliAwal();
+        pulihkanFoto();
         pesan.textContent = salah;
         zona.classList.add('is-error');
         return;
       }
 
-      if (urlObjek) URL.revokeObjectURL(urlObjek);
-      urlObjek = URL.createObjectURL(file);
-      gambar.src = urlObjek;
-      nama.textContent = file.name + ' (' + (file.size / 1024 / 1024).toFixed(2) + ' MB)';
-      kosong.hidden = true;
-      pratinjau.hidden = false;
+      if (urlSumber) URL.revokeObjectURL(urlSumber);
+      urlSumber = URL.createObjectURL(file);
+      gambarSumber = new Image();
+      gambarSumber.onload = function () {
+        const skalaCrop = Math.max(
+          kotakCrop.width / gambarSumber.naturalWidth,
+          kotakCrop.height / gambarSumber.naturalHeight
+        );
+        const skalaArea = Math.max(
+          canvas.width / gambarSumber.naturalWidth,
+          canvas.height / gambarSumber.naturalHeight
+        );
+        zoomAwal = Math.max(1, skalaArea / skalaCrop);
+        zoom = zoomAwal;
+        rotasi = 0;
+        geserX = 0;
+        geserY = 0;
+        renderCrop();
+        overlay.hidden = false;
+        document.getElementById('batalCrop').focus();
+      };
+      gambarSumber.onerror = function () {
+        if (urlSumber) {
+          URL.revokeObjectURL(urlSumber);
+          urlSumber = null;
+        }
+        pulihkanFoto();
+        pesan.textContent = 'Foto tidak dapat dibuka. Silakan pilih file gambar lain.';
+        zona.classList.add('is-error');
+      };
+      gambarSumber.src = urlSumber;
     }
 
-    input.addEventListener('change', tampilkan);
+    input.addEventListener('change', function () {
+      const file = input.files[0];
+      if (file) mulaiCrop(file);
+      else pulihkanFoto();
+    });
+
+    document.getElementById('perkecilCrop').addEventListener('click', function () { perbaruiZoom(-0.15); });
+    document.getElementById('perbesarCrop').addEventListener('click', function () { perbaruiZoom(0.15); });
+    document.getElementById('putarKiriCrop').addEventListener('click', function () { putarFoto(-90); });
+    document.getElementById('putarKananCrop').addEventListener('click', function () { putarFoto(90); });
+    document.getElementById('resetCrop').addEventListener('click', aturUlangCrop);
+
+    areaCrop.addEventListener('pointerdown', function (event) {
+      pointer = { x: event.clientX, y: event.clientY };
+      areaCrop.setPointerCapture(event.pointerId);
+      areaCrop.classList.add('is-dragging');
+    });
+    areaCrop.addEventListener('pointermove', function (event) {
+      if (!pointer) return;
+      const batasCanvas = canvas.getBoundingClientRect();
+      geserX += (event.clientX - pointer.x) * canvas.width / batasCanvas.width;
+      geserY += (event.clientY - pointer.y) * canvas.height / batasCanvas.height;
+      pointer = { x: event.clientX, y: event.clientY };
+      renderCrop();
+    });
+    function akhirGeser() {
+      pointer = null;
+      areaCrop.classList.remove('is-dragging');
+    }
+    areaCrop.addEventListener('pointerup', akhirGeser);
+    areaCrop.addEventListener('pointercancel', akhirGeser);
+
+    function tutupCrop() {
+      overlay.hidden = true;
+      if (urlSumber) {
+        URL.revokeObjectURL(urlSumber);
+        urlSumber = null;
+      }
+      gambarSumber = null;
+      areaCrop.classList.remove('is-dragging');
+      pointer = null;
+      pulihkanFoto();
+    }
+    document.getElementById('batalCrop').addEventListener('click', tutupCrop);
+    document.getElementById('tutupCrop').addEventListener('click', tutupCrop);
+    overlay.addEventListener('click', function (event) {
+      if (event.target === overlay) tutupCrop();
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && !overlay.hidden) tutupCrop();
+    });
+
+    tombolPakai.addEventListener('click', function () {
+      tombolPakai.disabled = true;
+      const hasilCrop = document.createElement('canvas');
+      hasilCrop.width = 1200;
+      hasilCrop.height = 675;
+      const konteksHasil = hasilCrop.getContext('2d');
+      const skalaOutput = hasilCrop.width / kotakCrop.width;
+      const putarSamping = Math.abs(rotasi % 180) === 90;
+      const lebarPutar = putarSamping ? gambarSumber.naturalHeight : gambarSumber.naturalWidth;
+      const tinggiPutar = putarSamping ? gambarSumber.naturalWidth : gambarSumber.naturalHeight;
+      const skalaGambar = Math.max(kotakCrop.width / lebarPutar, kotakCrop.height / tinggiPutar) * zoom;
+      konteksHasil.translate(hasilCrop.width / 2 + geserX * skalaOutput,
+        hasilCrop.height / 2 + geserY * skalaOutput);
+      konteksHasil.rotate(rotasi * Math.PI / 180);
+      konteksHasil.drawImage(gambarSumber,
+        -gambarSumber.naturalWidth * skalaGambar * skalaOutput / 2,
+        -gambarSumber.naturalHeight * skalaGambar * skalaOutput / 2,
+        gambarSumber.naturalWidth * skalaGambar * skalaOutput,
+        gambarSumber.naturalHeight * skalaGambar * skalaOutput);
+      hasilCrop.toBlob(function (blob) {
+        tombolPakai.disabled = false;
+        if (!blob) {
+          pesan.textContent = 'Foto gagal diproses. Silakan coba lagi.';
+          return;
+        }
+        if (blob.size > MAKS) {
+          pesan.textContent = 'Hasil crop melebihi batas 5 MB. Kurangi zoom atau pilih foto lain.';
+          return;
+        }
+
+        const namaFile = (input.files[0]?.name || 'dokumentasi').replace(/\.[^.]+$/, '') + '-crop.jpg';
+        fileTerpilih = new File([blob], namaFile, { type: 'image/jpeg' });
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(fileTerpilih);
+        input.files = dataTransfer.files;
+
+        if (urlPratinjau) URL.revokeObjectURL(urlPratinjau);
+        urlPratinjau = URL.createObjectURL(blob);
+        gambar.src = urlPratinjau;
+        nama.textContent = namaFile + ' (' + (blob.size / 1024 / 1024).toFixed(2) + ' MB)';
+        kosong.hidden = true;
+        pratinjau.hidden = false;
+        overlay.hidden = true;
+        if (urlSumber) {
+          URL.revokeObjectURL(urlSumber);
+          urlSumber = null;
+        }
+        gambarSumber = null;
+      }, 'image/jpeg', 0.9);
+    });
 
     // Seret & lepas
     ['dragenter', 'dragover'].forEach(function (ev) {
@@ -179,7 +412,7 @@
       const dt = new DataTransfer();
       dt.items.add(files[0]);
       input.files = dt.files;
-      tampilkan();
+      mulaiCrop(files[0]);
     });
 
     // Penghitung karakter deskripsi
@@ -192,7 +425,12 @@
     perbaruiHitung();
 
     // Cegah klik ganda saat foto sedang diunggah
-    form.addEventListener('submit', function () {
+    form.addEventListener('submit', function (event) {
+      if (input.files.length && !fileTerpilih) {
+        event.preventDefault();
+        pesan.textContent = 'Selesaikan pemotongan foto sebelum menyimpan.';
+        return;
+      }
       const tombol = form.querySelector('.btn-simpan');
       tombol.disabled = true;
       tombol.querySelector('.btn-teks').textContent = 'Menyimpan...';

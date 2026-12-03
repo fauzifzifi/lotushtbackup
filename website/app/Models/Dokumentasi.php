@@ -14,15 +14,26 @@ class Dokumentasi extends Model
         'tanggal' => 'date',
     ];
 
-    // slug => label di form, teks badge di kartu, dan warna badge (navy / pucat / hijau)
+    // Kategori dan labelnya mengikuti daftar kategori galeri.
     public const KATEGORI = [
-        'upacara' => ['label' => 'Upacara & Apel', 'badge' => 'Upacara', 'warna' => 'navy'],
-        'akademik' => ['label' => 'Akademik & Pembelajaran', 'badge' => 'Akademik', 'warna' => 'pucat'],
+        'upacara' => ['label' => 'Upacara', 'badge' => 'Upacara', 'warna' => 'navy'],
+        'akademik' => ['label' => 'Akademik', 'badge' => 'Akademik', 'warna' => 'pucat'],
         'ekstrakurikuler' => ['label' => 'Ekstrakurikuler', 'badge' => 'Ekstrakurikuler', 'warna' => 'hijau'],
-        'kegiatan-siswa' => ['label' => 'Kegiatan Siswa', 'badge' => 'Kegiatan Siswa', 'warna' => 'pucat'],
-        'prestasi' => ['label' => 'Prestasi & Perlombaan', 'badge' => 'Prestasi', 'warna' => 'hijau'],
-        'kegiatan-sekolah' => ['label' => 'Kegiatan Sekolah', 'badge' => 'Kegiatan Sekolah', 'warna' => 'pucat'],
+        'prestasi' => ['label' => 'Prestasi', 'badge' => 'Prestasi', 'warna' => 'pucat'],
+        'kedisiplinan' => ['label' => 'Kedisiplinan', 'badge' => 'Kedisiplinan', 'warna' => 'pucat'],
+        'keagamaan' => ['label' => 'Keagamaan', 'badge' => 'Keagamaan', 'warna' => 'pucat'],
+        'olahraga' => ['label' => 'Olahraga', 'badge' => 'Olahraga', 'warna' => 'pucat'],
+        'seni-budaya' => ['label' => 'Seni & Budaya', 'badge' => 'Seni & Budaya', 'warna' => 'pucat'],
+        'lainnya' => ['label' => 'Lainnya', 'badge' => 'Lainnya', 'warna' => 'pucat'],
     ];
+
+    public function getKategoriAttribute(?string $value): ?string
+    {
+        return match ($value) {
+            'kegiatan-siswa', 'kegiatan-sekolah' => 'lainnya',
+            default => $value,
+        };
+    }
 
     public function getFotoUrlAttribute(): string
     {

@@ -14,6 +14,16 @@
   <h1>Selamat Datang</h1>
   <p class="login-sub">Silakan masuk untuk mengakses Sistem Informasi Sekolah.</p>
 
+  @if (session('sukses') || session('status'))
+    <div class="alert-success" role="alert">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      <div>
+        <strong>Berhasil!</strong>
+        <p>{{ session('sukses') ?? session('status') }}</p>
+      </div>
+    </div>
+  @endif
+
   @if ($gagalLogin)
     <div class="alert-error" role="alert">
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
@@ -61,9 +71,9 @@
         <svg class="ic ic-left" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         <input type="password" id="password" name="password"
                placeholder="Masukkan password" autocomplete="current-password">
-        <button type="button" class="toggle-pass" id="togglePassword" aria-pressed="false">
-          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-          <span>Tampilkan</span>
+        <button type="button" class="toggle-pass" id="togglePassword" aria-label="Tampilkan password" aria-pressed="false">
+          <svg class="ic icon-eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          <svg class="ic icon-eye-off" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="m3 3 18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A11.4 11.4 0 0 1 12 5c7 0 10 7 10 7a15.7 15.7 0 0 1-4 5.1"/><path d="M6.6 6.6C3.6 8.5 2 12 2 12s3 7 10 7a10.8 10.8 0 0 0 2.1-.2"/></svg>
         </button>
       </div>
       <div class="field-meta">
@@ -77,7 +87,7 @@
         @else
           <span></span>
         @endif
-        <a href="#" class="link-lupa">Lupa password?</a>
+        <a href="{{ route('password.request') }}" class="link-lupa">Lupa password?</a>
       </div>
     </div>
 
@@ -102,13 +112,15 @@
   tombol.addEventListener('click', () => {
     const tampil = inputPass.type === 'password';
     inputPass.type = tampil ? 'text' : 'password';
-    tombol.querySelector('span').textContent = tampil ? 'Sembunyikan' : 'Tampilkan';
+    tombol.querySelector('.icon-eye').hidden = tampil;
+    tombol.querySelector('.icon-eye-off').hidden = !tampil;
+    tombol.setAttribute('aria-label', tampil ? 'Sembunyikan password' : 'Tampilkan password');
     tombol.setAttribute('aria-pressed', tampil);
   });
 
-  // Hilangkan tampilan error: otomatis setelah 4 detik, atau saat mulai mengetik
+  // Hilangkan tampilan notifikasi/error: otomatis setelah beberapa detik, atau saat mulai mengetik
   function bersihkanError() {
-    const elemen = document.querySelectorAll('.alert-error, .field-msg, .ic-err');
+    const elemen = document.querySelectorAll('.alert-error, .alert-success, .field-msg, .ic-err');
     elemen.forEach(el => el.classList.add('memudar'));
     document.querySelectorAll('.field.is-error').forEach(el => el.classList.remove('is-error'));
     setTimeout(() => elemen.forEach(el => el.remove()), 400);
@@ -116,6 +128,9 @@
 
   if (document.querySelector('.alert-error')) {
     setTimeout(bersihkanError, 4000);
+  }
+  if (document.querySelector('.alert-success')) {
+    setTimeout(bersihkanError, 6000);
   }
 
   document.querySelectorAll('#email, #password').forEach(input => {

@@ -184,6 +184,27 @@
     line-height: 1.5;
 }
 
+/* ===== Banner sukses ===== */
+.alert-success {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding: 16px 18px;
+    background: #e6f7ec;
+    border: 1px solid #b7ebd0;
+    border-radius: 14px;
+    color: #0f6c38;
+}
+.alert-success strong {
+    display: block;
+    font-size: 15px;
+}
+.alert-success p {
+    margin: 2px 0 0;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
 /* ===== Field ===== */
 .field {
     margin-bottom: 20px;
@@ -236,22 +257,38 @@
 }
 
 .toggle-pass {
-    display: inline-flex;
+    display: inline-grid;
     align-items: center;
-    gap: 6px;
-    padding: 8px 12px;
+    justify-items: center;
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    padding: 0;
     border: 0;
-    border-radius: 10px;
-    background: #dfe6fb;
+    border-radius: 50%;
+    background: transparent;
     color: var(--primary-dark);
-    font-family: var(--font-judul);
-    font-size: 13px;
-    font-weight: 600;
     cursor: pointer;
 }
+.toggle-pass:hover,
+.toggle-pass:focus-visible {
+    background: #dfe6fb;
+}
+.toggle-pass:focus-visible {
+    outline: 2px solid var(--secondary);
+    outline-offset: 2px;
+}
 .toggle-pass .ic {
-    width: 16px;
-    height: 16px;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.toggle-pass .ic[hidden] {
+    display: none;
 }
 
 .field-meta {
@@ -344,13 +381,11 @@
     .login-sub {
         font-size: 15px;
     }
-    .toggle-pass span {
-        display: none;
-    }
 }
 
-/* ===== Error memudar ===== */
+/* ===== Error & notifikasi memudar ===== */
 .alert-error,
+.alert-success,
 .field-msg,
 .ic-err {
     transition: opacity 0.1s ease;

@@ -86,7 +86,7 @@
           </div>
           <h3>Guru Profesional</h3>
           <p>Tenaga pendidik berdedikasi tinggi, mayoritas tersertifikasi pendidik profesional, inovatif dalam media digital dan peduli siswa.</p>
-          <a href="{{ route('profil') }}" class="gen-go biru">Dewan Guru Unggul
+          <a href="{{ route('akademik') }}#guru" class="gen-go biru">Dewan Guru Unggul
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
           </a>
         </div>
@@ -109,8 +109,14 @@
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
           </div>
           <h3>Bakat &amp; Ekstrakurikuler</h3>
-          <p>Wadah pembinaan bakat beragam dari Pramuka inti, marching band, futsal, voli, paduan suara, robotik, hingga KIR sains.</p>
-          <a href="{{ route('akademik') }}" class="gen-go biru">18+ Pilihan Ekskul
+          <p>
+            @if ($ekstrakurikulerBeranda->isNotEmpty())
+              Wadah pembinaan bakat melalui {{ $ekstrakurikulerBeranda->join(', ', ' dan ') }}.
+            @else
+              Data ekstrakurikuler sekolah akan ditampilkan di sini.
+            @endif
+          </p>
+          <a href="{{ route('akademik') }}#statistik" class="gen-go biru">Lihat Daftar Ekskul ({{ $totalEkstrakurikuler }})
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
           </a>
         </div>
@@ -149,43 +155,63 @@
     </div>
 
     <div class="pres-grid">
-
-      <article class="pres-kartu">
-        <div class="pres-foto">
-        <img src="{{ asset('images/beranda/osn.jpg') }}" alt="Olimpiade Sains">
-        <span class="pres-badge">Olimpiade Sains (OSN)</span></div>
-        <div class="pres-isi">
-          <span class="pres-tingkat">Tingkat Provinsi Jawa Timur</span>
-          <h3>Juara 1 Olimpiade Sains Matematika &amp; IPA Terpadu</h3>
-          <p>Diraih oleh ananda tim KIR SMPN 1 Loceret setelah melalui babak seleksi ketat teori dan eksperimen...</p>
-        </div>
-      </article>
-
-      <article class="pres-kartu">
-        <div class="pres-foto">
-        <img src="{{ asset('images/beranda/olga.jpg') }}" alt="Olimpiade Olahraga">  
-        <span class="pres-badge">Olahraga &amp; O2SN</span></div>
-        <div class="pres-isi">
-          <span class="pres-tingkat">Tingkat Kabupaten Nganjuk</span>
-          <h3>Juara Umum Turnamen Bola Voli Putra &amp; Putri</h3>
-          <p>Regu putra dan putri SMPN 1 Loceret berhasil memboyong piala bergilir setelah melewati laga...</p>
-        </div>
-      </article>
-
-      <article class="pres-kartu">
-        <div class="pres-foto">
-        <img src="{{ asset('images/beranda/loka.jpg') }}" alt="Tari Kreasi Tradisional">  
-        <span class="pres-badge">Festival Seni (FLS2N)</span></div>
-        <div class="pres-isi">
-          <span class="pres-tingkat">Tingkat Karesidenan Kediri</span>
-          <h3>Pemenang Terbaik Tari Kreasi Tradisional</h3>
-          <p>Penampilan sanggar seni SMPN 1 Loceret mengangkat nilai kearifan sejarah lokal Nganjuk...</p>
-        </div>
-      </article>
-
+      @forelse ($prestasiTerbaru as $prestasi)
+        <article class="pres-kartu">
+          <div class="pres-foto">
+            @if ($prestasi['gambar'])
+              <img src="{{ $prestasi['gambar'] }}" alt="{{ $prestasi['judul'] }}" loading="lazy">
+            @endif
+            <span class="pres-badge">{{ $prestasi['badge'] }}</span>
+          </div>
+          <div class="pres-isi">
+            <span class="pres-tingkat">{{ $prestasi['tanggal'] }}</span>
+            <h3>{{ $prestasi['judul'] }}</h3>
+            @if ($prestasi['ket'])
+              <p>{{ \Illuminate\Support\Str::limit($prestasi['ket'], 140) }}</p>
+            @endif
+          </div>
+          @if ($prestasi['gambar'])
+            <button
+              type="button"
+              class="pres-kartu-trigger"
+              aria-label="Lihat detail {{ $prestasi['judul'] }}"
+              data-gambar="{{ $prestasi['gambar'] }}"
+              data-judul="{{ $prestasi['judul'] }}"
+              data-deskripsi="{{ $prestasi['ket'] }}"
+              data-tanggal="{{ $prestasi['tanggal'] ?: '—' }}"
+              data-kategori="{{ $prestasi['badge'] }}"
+            ></button>
+          @endif
+        </article>
+      @empty
+        <p class="kosong">Belum ada prestasi terbaru.</p>
+      @endforelse
     </div>
 
   </section>
+
+  <dialog class="gal-detail" id="galDetail" aria-labelledby="galDetailJudul">
+    <button type="button" class="gal-detail-tutup" id="galDetailTutup" aria-label="Tutup detail">×</button>
+    <img class="gal-detail-gambar" id="galDetailGambar" alt="">
+    <div class="gal-detail-isi">
+      <span class="gal-detail-kategori" id="galDetailKategori"></span>
+      <h2 id="galDetailJudul"></h2>
+      <dl class="gal-detail-meta">
+        <div>
+          <dt>Tanggal Upload</dt>
+          <dd id="galDetailTanggal"></dd>
+        </div>
+        <div>
+          <dt>Kategori</dt>
+          <dd id="galDetailKategoriNama"></dd>
+        </div>
+      </dl>
+      <section class="gal-detail-deskripsi-bagian" aria-labelledby="galDetailDeskripsiJudul">
+        <h3 id="galDetailDeskripsiJudul">Deskripsi Lengkap</h3>
+        <p class="gal-detail-deskripsi" id="galDetailDeskripsi"></p>
+      </section>
+    </div>
+  </dialog>
 
   <section>
     <div class="gal-head">
@@ -194,50 +220,118 @@
         <p>Dokumentasi ragam aktivitas belajar mengajar, kedisiplinan upacara, kepramukaan, dan kecerian civitas akademika.</p>
       </div>
       <div class="gal-filter">
-        <button type="button" class="gal-tab aktif">Semua</button>
-        <button type="button" class="gal-tab">Pembelajaran</button>
-        <button type="button" class="gal-tab">Ekstrakurikuler</button>
-        <button type="button" class="gal-tab">Upacara Bendera</button>
+        <a href="{{ route('galeri') }}#foto" class="gal-tab aktif">Semua</a>
+        @foreach ($kategoriGaleri as $slug => $label)
+          <a href="{{ route('galeri', ['kategori' => $slug]) }}#foto" class="gal-tab">{{ $label }}</a>
+        @endforeach
       </div>
     </div>
 
-    <div class="gal-utama">
+    @if ($fotoBeranda->isNotEmpty())
+      <div class="gal-utama {{ $fotoBeranda->count() === 1 ? 'gal-utama-tunggal' : '' }}">
+        @foreach ($fotoBeranda->take(1) as $foto)
+          <figure class="gal-tile besar">
+            @if ($foto['gambar'])
+              <img class="gal-img" src="{{ $foto['gambar'] }}" alt="{{ $foto['judul'] }}" loading="lazy">
+            @endif
+            <span class="gal-badge {{ $foto['warna'] }}">{{ $foto['badge'] }}</span>
+            <figcaption class="gal-cap">
+              <strong>{{ $foto['judul'] }}</strong>
+              @if ($foto['ket'])
+                <small>{{ $foto['ket'] }}</small>
+              @endif
+            </figcaption>
+            @if ($foto['gambar'])
+              <button type="button" class="beranda-gal-trigger" aria-label="Lihat detail {{ $foto['judul'] }}"
+                data-gambar="{{ $foto['gambar'] }}" data-judul="{{ $foto['judul'] }}"
+                data-deskripsi="{{ $foto['ket'] }}"
+                data-tanggal="{{ $foto['tanggal'] ? \Illuminate\Support\Carbon::parse($foto['tanggal'])->locale('id')->translatedFormat('d F Y') : '—' }}"
+                data-kategori="{{ $foto['badge'] }}"></button>
+            @endif
+          </figure>
+        @endforeach
 
-      <figure class="gal-tile besar">
-        <span class="gal-badge">Praktik Laboratorium IPA</span>
-        <figcaption class="gal-cap">
-          <strong>Pembelajaran Berbasis Riset &amp; Eksperimen Mandiri</strong>
-          <small>Eksplorasi mikrobiologi siswa kelas VIII di laboratorium multimedia modern.</small>
-        </figcaption>
-      </figure>
-
-      <div class="gal-samping">
-        <figure class="gal-tile">
-          <span class="gal-badge">Praktik Laboratorium IPA</span>
-          <figcaption class="gal-cap"><strong>Upacara Hari Pramuka &amp; Disiplin Baris-Berbaris</strong></figcaption>
-        </figure>
-        <figure class="gal-tile">
-          <span class="gal-badge">Praktik Laboratorium IPA</span>
-          <figcaption class="gal-cap"><strong>Harmoni Gita Spensalo: Latihan Marching Band</strong></figcaption>
-        </figure>
+        @if ($fotoBeranda->count() > 1)
+          <div class="gal-samping">
+            @foreach ($fotoBeranda->slice(1, 2) as $foto)
+              <figure class="gal-tile">
+                @if ($foto['gambar'])
+                  <img class="gal-img" src="{{ $foto['gambar'] }}" alt="{{ $foto['judul'] }}" loading="lazy">
+                @endif
+                <span class="gal-badge {{ $foto['warna'] }}">{{ $foto['badge'] }}</span>
+                <figcaption class="gal-cap">
+                  <strong>{{ $foto['judul'] }}</strong>
+                  @if ($foto['ket'])
+                    <small>{{ $foto['ket'] }}</small>
+                  @endif
+                </figcaption>
+                @if ($foto['gambar'])
+                  <button type="button" class="beranda-gal-trigger" aria-label="Lihat detail {{ $foto['judul'] }}"
+                    data-gambar="{{ $foto['gambar'] }}" data-judul="{{ $foto['judul'] }}"
+                    data-deskripsi="{{ $foto['ket'] }}"
+                    data-tanggal="{{ $foto['tanggal'] ? \Illuminate\Support\Carbon::parse($foto['tanggal'])->locale('id')->translatedFormat('d F Y') : '—' }}"
+                    data-kategori="{{ $foto['badge'] }}"></button>
+                @endif
+              </figure>
+            @endforeach
+          </div>
+        @endif
       </div>
 
-    </div>
+      @if ($fotoBeranda->count() > 3)
+        <div class="gal-baris">
+          @foreach ($fotoBeranda->slice(3, 3) as $foto)
+            <figure class="gal-tile">
+              @if ($foto['gambar'])
+                <img class="gal-img" src="{{ $foto['gambar'] }}" alt="{{ $foto['judul'] }}" loading="lazy">
+              @endif
+              <span class="gal-badge {{ $foto['warna'] }}">{{ $foto['badge'] }}</span>
+              <figcaption class="gal-cap">
+                <strong>{{ $foto['judul'] }}</strong>
+                @if ($foto['ket'])
+                  <small>{{ $foto['ket'] }}</small>
+                @endif
+              </figcaption>
+              @if ($foto['gambar'])
+                <button type="button" class="beranda-gal-trigger" aria-label="Lihat detail {{ $foto['judul'] }}"
+                  data-gambar="{{ $foto['gambar'] }}" data-judul="{{ $foto['judul'] }}"
+                  data-deskripsi="{{ $foto['ket'] }}"
+                  data-tanggal="{{ $foto['tanggal'] ? \Illuminate\Support\Carbon::parse($foto['tanggal'])->locale('id')->translatedFormat('d F Y') : '—' }}"
+                  data-kategori="{{ $foto['badge'] }}"></button>
+              @endif
+            </figure>
+          @endforeach
+        </div>
+      @endif
 
-    <div class="gal-baris">
-      <figure class="gal-tile">
-        <span class="gal-badge">Praktik Laboratorium IPA</span>
-        <figcaption class="gal-cap"><strong>Gerakan Literasi 15 Menit di Pojok Baca</strong></figcaption>
-      </figure>
-      <figure class="gal-tile">
-        <span class="gal-badge">Praktik Laboratorium IPA</span>
-        <figcaption class="gal-cap"><strong>Aksi Nyata Kebun Sekolah &amp; Pengolahan Kompos</strong></figcaption>
-      </figure>
-      <figure class="gal-tile">
-        <span class="gal-badge">Praktik Laboratorium IPA</span>
-        <figcaption class="gal-cap"><strong>Asesmen Pembelajaran Interaktif Berbasis Digital</strong></figcaption>
-      </figure>
-    </div>
+      @foreach ($fotoBeranda->slice(6)->chunk(3) as $kelompokFoto)
+        <div class="gal-baris">
+          @foreach ($kelompokFoto as $foto)
+            <figure class="gal-tile">
+              @if ($foto['gambar'])
+                <img class="gal-img" src="{{ $foto['gambar'] }}" alt="{{ $foto['judul'] }}" loading="lazy">
+              @endif
+              <span class="gal-badge {{ $foto['warna'] }}">{{ $foto['badge'] }}</span>
+              <figcaption class="gal-cap">
+                <strong>{{ $foto['judul'] }}</strong>
+                @if ($foto['ket'])
+                  <small>{{ $foto['ket'] }}</small>
+                @endif
+              </figcaption>
+              @if ($foto['gambar'])
+                <button type="button" class="beranda-gal-trigger" aria-label="Lihat detail {{ $foto['judul'] }}"
+                  data-gambar="{{ $foto['gambar'] }}" data-judul="{{ $foto['judul'] }}"
+                  data-deskripsi="{{ $foto['ket'] }}"
+                  data-tanggal="{{ $foto['tanggal'] ? \Illuminate\Support\Carbon::parse($foto['tanggal'])->locale('id')->translatedFormat('d F Y') : '—' }}"
+                  data-kategori="{{ $foto['badge'] }}"></button>
+              @endif
+            </figure>
+          @endforeach
+        </div>
+      @endforeach
+    @else
+      <p class="kosong">Belum ada foto di galeri sekolah.</p>
+    @endif
 
     <div class="gal-lengkap">
       {{-- Jika nama route galeri Anda berbeda, ganti 'galeri' di bawah ini (cek: php artisan route:list) --}}
@@ -263,5 +357,59 @@
   </section>
 
 </main>
+
+@push('scripts')
+<script>
+  (function () {
+    const dialog = document.getElementById('galDetail');
+    if (!dialog) return;
+
+    const gambar = document.getElementById('galDetailGambar');
+    const judul = document.getElementById('galDetailJudul');
+    const tanggal = document.getElementById('galDetailTanggal');
+    const kategori = document.getElementById('galDetailKategori');
+    const kategoriNama = document.getElementById('galDetailKategoriNama');
+    const deskripsi = document.getElementById('galDetailDeskripsi');
+
+    document.querySelectorAll('.pres-kartu-trigger, .beranda-gal-trigger').forEach(function (tombol) {
+      tombol.addEventListener('click', function () {
+        gambar.src = tombol.dataset.gambar || '';
+        gambar.alt = tombol.dataset.judul || '';
+        judul.textContent = tombol.dataset.judul || '';
+        tanggal.textContent = tombol.dataset.tanggal || '—';
+        kategori.textContent = tombol.dataset.kategori || '';
+        kategoriNama.textContent = tombol.dataset.kategori || '—';
+        deskripsi.textContent = tombol.dataset.deskripsi || 'Belum ada deskripsi.';
+        dialog.showModal();
+      });
+    });
+
+    document.getElementById('galDetailTutup').addEventListener('click', function () {
+      dialog.close();
+    });
+    dialog.addEventListener('click', function (event) {
+      if (event.target === dialog) dialog.close();
+    });
+  })();
+</script>
+
+<script>
+  (function () {
+    var hero = document.querySelector('.hero-foto');
+    if (!hero) return;
+    var tick = false;
+    function update() {
+      var y = window.scrollY || document.documentElement.scrollTop || 0;
+      var p = Math.min(Math.max(y / (hero.offsetHeight * 0.6), 0), 1);
+      hero.style.setProperty('--hero-p', p.toFixed(3));
+      tick = false;
+    }
+    window.addEventListener('scroll', function () {
+      if (!tick) { tick = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    update();
+  })();
+</script>
+@endpush
 
 @endsection

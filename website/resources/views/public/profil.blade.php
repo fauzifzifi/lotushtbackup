@@ -142,11 +142,11 @@
     </div>
 
     <div class="sejarah-isi">
-      <p>Berdiri pada tahun 1978 di Kecamatan Loceret, Kabupaten Nganjuk, SMP Negeri 1 Loceret lahir dari urgensi masyarakat terhadap akses pendidikan menengah yang bermutu. Sejak awal pendiriannya, institusi ini memegang komitmen kuat dalam menyelenggarakan pendidikan unggul yang mengintegrasikan kecerdasan akademik dengan penguatan karakter moral dan nilai-nilai kebudayaan.</p>
+      <p>SMP Negeri 1 Loceret berdiri pada tahun 1978 di Kecamatan Loceret, Kabupaten Nganjuk. Sejak awal, sekolah ini hadir untuk menyediakan akses pendidikan menengah bagi masyarakat sekitar. Dalam perkembangannya, sekolah terus berkomitmen mendukung pembelajaran sekaligus membentuk karakter peserta didik.</p>
 
-      <p>Didukung oleh tenaga pendidik profesional serta pemutakhiran fasilitas secara berkelanjutan, sekolah ini secara konsisten melahirkan lulusan berdaya saing tinggi dalam ranah akademik maupun nonakademik. Selain itu, SMP Negeri 1 Loceret menempatkan diri sebagai lembaga yang berperan aktif dalam pelestarian kearifan lokal sekaligus berkontribusi nyata pada dinamika sosial kemasyarakatan.</p>
+      <p>Komitmen tersebut didukung oleh tenaga pendidik dan pengembangan fasilitas sekolah. Kegiatan akademik maupun nonakademik menjadi bagian dari upaya mengembangkan potensi siswa. Sekolah juga berupaya menjaga nilai-nilai budaya lokal dan berperan aktif di tengah masyarakat.</p>
 
-      <p>Menghadapi tuntutan zaman yang dinamis, institusi ini terus melakukan inovasi pendidikan. Langkah strategis tersebut diwujudkan melalui optimalisasi teknologi informasi di lingkungan sekolah guna menciptakan ekosistem pembelajaran yang adaptif, interaktif, dan efektif.</p>
+      <p>Seiring perkembangan zaman, SMP Negeri 1 Loceret terus menyesuaikan kegiatan pembelajaran, termasuk melalui pemanfaatan teknologi informasi. Upaya ini dilakukan untuk membangun lingkungan belajar yang adaptif, interaktif, dan mendukung kebutuhan peserta didik.</p>
     </div>
 
   </section>

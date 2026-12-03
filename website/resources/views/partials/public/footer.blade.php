@@ -12,7 +12,7 @@
             <div class="ft-wilayah">Kabupaten Nganjuk, Jawa Timur</div>
           </div>
         </div>
-        <p class="ft-desc">Lembaga pendidikan formal tingkat menengah pertama yang berorientasi pada integritas moral, prestasi akademis bermutu, kedisiplinan berkarakter Pancasila, serta kesiapan kompetensi digital abad 21.</p>
+        <p class="ft-desc">Lembaga pendidikan formal tingkat menengah pertama yang berorientasi pada integritas moral, prestasi akademis bermutu, kedisiplinan berkarakter Pancasila, serta pengembangan kompetensi digital.</p>
 
         <div class="ft-sosmed">
           <a href="https://youtube.com/@smpnegeri1loceret515?si=Eq_scAcqKn7ybEv_" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
@@ -74,7 +74,7 @@
           </li>
           <li>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-            <span>Senin - Jumat: 07:00 - 15:30 WIB</span>
+            <span>Senin - Sabtu: 07:00 - 15:30 WIB</span>
           </li>
         </ul>
       </div>
@@ -85,9 +85,9 @@
     <div class="ft-bawah">
       <span>© {{ date('Y') }} SMP Negeri 1 Loceret. All Rights Reserved.</span>
       <nav>
-        <a href="#">Kebijakan Privasi</a>
-        <a href="#">Syarat &amp; Ketentuan</a>
-        <a href="#">Peta Situs</a>
+        <a href="{{ route('kebijakan-privasi') }}">Kebijakan Privasi</a>
+        <a href="{{ route('syarat-ketentuan') }}">Syarat &amp; Ketentuan</a>
+        <a href="{{ route('peta-situs') }}">Peta Situs</a>
       </nav>
     </div>
 
