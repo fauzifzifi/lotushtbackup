@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\Admin\GuruController;
 use App\Http\Controllers\Admin\DashboardController;
-use App\Http\Controllers\Admin\DokumentasiController;
 use App\Http\Controllers\Admin\AlbumController;
 use App\Http\Controllers\Admin\EkstrakurikulerController; // BARU
 use App\Http\Controllers\Auth\LoginController;
@@ -47,7 +46,6 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     // Unduh data guru (harus di atas resource): /admin/guru/unduh/excel atau /admin/guru/unduh/pdf
     Route::get('guru/unduh/{format}', [GuruController::class, 'unduh'])->whereIn('format', ['excel', 'pdf'])->name('guru.unduh');
     Route::resource('guru', GuruController::class)->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
-    Route::resource('dokumentasi', DokumentasiController::class)->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
 
     // BARU: Galeri & Album (admin.galeri.*)
     Route::resource('galeri', AlbumController::class)

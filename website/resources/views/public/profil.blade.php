@@ -19,7 +19,7 @@
         </span>
         <div>
           <small>Status Akreditasi</small>
-          <strong>Terakreditasi B</strong>
+          <strong>Terakreditasi A</strong>
         </div>
       </div>
     </div>
@@ -113,7 +113,7 @@
         </div>
         <div class="id-baris">
           <dt>Status Akreditasi</dt>
-          <dd><span class="id-badge">B (Baik)</span></dd>
+          <dd><span class="id-badge">A (Unggul)</span></dd>
         </div>
         <div class="id-baris">
           <dt>Alamat Lengkap</dt>

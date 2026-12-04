@@ -10,7 +10,7 @@
     $pintasan = [
         ['teks' => '+ Tambah Guru Baru',   'route' => 'admin.guru.create',             'gelap' => true,
          'ikon' => '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>'],
-        ['teks' => '+ Unggah Kegiatan',    'route' => 'admin.dokumentasi.create',      'gelap' => true,
+        ['teks' => '+ Unggah Kegiatan',    'route' => 'admin.galeri.create',      'gelap' => true,
          'ikon' => '<path d="M16 5h6"/><path d="M19 2v6"/><path d="M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/><circle cx="9" cy="9" r="2"/>'],
         ['teks' => 'Edit Ekstrakurikuler', 'route' => 'admin.ekstrakurikuler.index',   'gelap' => false,
          'ikon' => '<circle cx="12" cy="5" r="1"/><path d="m9 20 3-6 3 6"/><path d="m6 8 6 2 6-2"/><path d="M12 10v4"/>'],
@@ -77,10 +77,10 @@
   <section class="panel">
     <div class="panel-kepala">
       <div>
-        <h2 class="panel-judul">Aktivitas Dokumentasi &amp; Kegiatan Terbaru</h2>
+        <h2 class="panel-judul">Aktivitas Galeri &amp; Kegiatan Terbaru</h2>
         <p class="panel-sub">Dokumentasi dan album terbaru yang tersimpan di sistem sekolah.</p>
       </div>
-      <a href="{{ $tautan('admin.dokumentasi.index') }}" class="panel-link">
+      <a href="{{ $tautan('admin.galeri.index') }}" class="panel-link">
         Lihat Semua Arsip
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
       </a>

@@ -6,59 +6,65 @@
 @php
     $tautan = fn ($nama, $param = []) => \Illuminate\Support\Facades\Route::has($nama) ? route($nama, $param) : '#';
     $adaFilter = $q !== '' || $kategori !== '' || $tipe !== '';
-    $tabTipe = ['' => 'Semua Album', 'foto' => 'Album Foto', 'video' => 'Koleksi Video'];
 @endphp
 
-{{-- Kepala halaman --}}
-<div class="gl-kepala">
+{{-- KEPALA HALAMAN --}}
+<section class="kartu kepala-halaman">
   <div>
-    <h1>Manajemen Galeri &amp; Album Foto</h1>
-    <p>Kelola koleksi album foto, video kegiatan sekolah, serta kurasi dokumentasi visual yang tampil di website publik SMP Negeri 1 Loceret.</p>
+    <h1 class="halaman-judul">Manajemen Galeri & Album Foto</h1>
   </div>
-  <a href="{{ $tautan('admin.galeri.create') }}" class="gl-tambah">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
-    Tambah Album Baru
-  </a>
-</div>
 
-{{-- Tab, tampilan, pencarian & filter --}}
-<form method="GET" action="{{ route('admin.galeri.index') }}" class="gl-toolbar" id="formCariAlbum">
-  <input type="hidden" name="tipe" value="{{ $tipe }}" id="inputTipe">
+  <div class="kepala-aksi">
+    <a href="{{ $tautan('admin.galeri.create') }}" class="btn btn-primer">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M8 12h8"/>
+        <path d="M12 8v8"/>
+      </svg>
+      Tambah Album Baru
+    </a>
+  </div>
+</section>
 
-  <div class="gl-baris">
-    <nav class="gl-tab" aria-label="Jenis album">
-      @foreach ($tabTipe as $nilai => $label)
-        <a href="{{ $tautan('admin.galeri.index', array_filter(['q' => $q, 'kategori' => $kategori, 'tipe' => $nilai], fn ($v) => $v !== '')) }}"
-           data-tipe="{{ $nilai }}" class="{{ $tipe === $nilai ? 'is-aktif' : '' }}"
-           @if ($tipe === $nilai) aria-current="page" @endif>{{ $label }}</a>
+{{-- PENCARIAN & FILTER --}}
+<form method="GET" action="{{ route('admin.galeri.index') }}" class="kartu toolbar" id="formCariAlbum">
+  <label class="cari">
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="11" cy="11" r="8"/>
+      <path d="m21 21-4.3-4.3"/>
+    </svg>
+    <input type="search" name="q" value="{{ $q }}" placeholder="Cari nama album atau kata kunci kegiatan..." aria-label="Cari album">
+  </label>
+
+  <div class="filter">
+    <span class="filter-label">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 6h18"/>
+        <path d="M7 12h10"/>
+        <path d="M10 18h4"/>
+      </svg>
+      Filter:
+    </span>
+
+    <select name="tipe" aria-label="Filter jenis album">
+      <option value="">Semua Jenis</option>
+      <option value="foto" @selected($tipe === 'foto')>Album Foto</option>
+      <option value="video" @selected($tipe === 'video')>Koleksi Video</option>
+    </select>
+
+    <select name="kategori" aria-label="Filter kategori">
+      <option value="">Semua Kategori</option>
+      @foreach ($daftarKategori as $k)
+        <option value="{{ $k }}" @selected($k === $kategori)>{{ $k }}</option>
       @endforeach
-    </nav>
+    </select>
 
-    <div class="gl-tampil" role="group" aria-label="Pilihan tampilan">
-      <button type="button" data-tampil="grid" class="is-aktif" aria-label="Tampilan kotak" title="Tampilan kotak">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
-      </button>
-      <button type="button" data-tampil="daftar" aria-label="Tampilan daftar" title="Tampilan daftar">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/></svg>
-      </button>
-    </div>
-  </div>
-
-  <div class="gl-baris">
-    <label class="gl-cari">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-      <input type="search" name="q" value="{{ $q }}" placeholder="Cari nama album atau kata kunci kegiatan..." aria-label="Cari album">
-    </label>
-
-    <div class="gl-pilih">
-      <select name="kategori" aria-label="Filter kategori">
-        <option value="">Semua Kategori</option>
-        @foreach ($daftarKategori as $k)
-          <option value="{{ $k }}" @selected($k === $kategori)>{{ $k }}</option>
-        @endforeach
-      </select>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-    </div>
+    <a href="{{ route('admin.galeri.index') }}" class="reset" id="resetAlbum" aria-label="Atur ulang pencarian" title="Atur ulang">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+        <path d="M3 3v5h5"/>
+      </svg>
+    </a>
   </div>
 </form>
 
@@ -76,7 +82,7 @@
                 <svg viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
               </span>
             @endif
-            <span class="gl-badge">{{ $a->badge }}</span>
+            <span class="gl-badge">{{ $a->kategori }}</span>
             @if ($a->tipe === 'video')
               <span class="gl-play" aria-label="Koleksi video"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span>
             @endif
@@ -91,10 +97,10 @@
             <p class="gl-desk">{{ $a->deskripsi }}</p>
 
             <div class="gl-aksi">
-              <a href="{{ $a->sumber === 'dokumentasi' ? route('admin.dokumentasi.edit', $a->id) : route('admin.galeri.edit', $a->id) }}" class="gl-ikon" aria-label="Edit {{ $a->judul }}" title="Edit">
+              <a href="{{ route('admin.galeri.edit', $a) }}" class="gl-ikon" aria-label="Edit {{ $a->judul }}" title="Edit">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h12"/><path d="M3 12h7"/><path d="M3 18h5"/><path d="M19.5 11.5a1.8 1.8 0 0 1 2.5 2.5L15 21l-3.5 1 1-3.5z"/></svg>
               </a>
-              <button type="button" class="gl-ikon gl-hapus" data-url="{{ $a->sumber === 'dokumentasi' ? route('admin.dokumentasi.destroy', $a->id) : route('admin.galeri.destroy', $a->id) }}" data-nama="{{ $a->judul }}" aria-label="Hapus {{ $a->judul }}" title="Hapus">
+              <button type="button" class="gl-ikon gl-hapus" data-url="{{ route('admin.galeri.destroy', $a) }}" data-nama="{{ $a->judul }}" aria-label="Hapus {{ $a->judul }}" title="Hapus">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
               </button>
             </div>
@@ -104,7 +110,7 @@
     </div>
   @else
     <p class="gl-kosong">
-      {{ $adaFilter ? 'Tidak ada foto dokumentasi atau album yang cocok dengan pencarian atau filter Anda.' : 'Belum ada foto dokumentasi atau album. Klik "Tambah Album Baru" untuk menambahkan.' }}
+      {{ $adaFilter ? 'Tidak ada album yang cocok dengan pencarian atau filter Anda.' : 'Belum ada album. Klik "Tambah Album Baru" untuk menambahkan.' }}
     </p>
   @endif
 
@@ -120,12 +126,16 @@
   </div>
 </section>
 
-{{-- Popup konfirmasi hapus --}}
+{{-- POPUP KONFIRMASI HAPUS --}}
 <div class="modal" id="modalHapus">
   <div class="modal-latar" data-tutup></div>
   <div class="modal-kotak" role="dialog" aria-modal="true" aria-labelledby="modalJudul">
     <span class="modal-ikon">
-      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 6h18"/>
+        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+      </svg>
     </span>
     <h2 id="modalJudul">Hapus Album?</h2>
     <p>Album <strong id="modalNama"></strong> beserta foto sampulnya akan dihapus permanen dan tidak bisa dikembalikan.</p>
@@ -146,7 +156,14 @@
   (function () {
     const body = document.body;
 
-    // ============ POPUP HAPUS (delegasi klik: tetap jalan setelah daftar diganti) ============
+    function rakitUrl(dasar) {
+      const p = new URLSearchParams(new FormData(form));
+      for (const [k, v] of [...p]) if (v === '') p.delete(k);
+      const qs = p.toString();
+      return dasar + (qs ? '?' + qs : '');
+    }
+
+    // ============ POPUP HAPUS ============
     const modalHapus = document.getElementById('modalHapus');
     const formHapus  = document.getElementById('formHapus');
     const namaHapus  = document.getElementById('modalNama');
@@ -157,7 +174,7 @@
     }
 
     document.addEventListener('click', (e) => {
-      const hapus = e.target.closest('.gl-hapus');
+      const hapus = e.target.closest('.aksi-hapus');
       if (hapus) {
         formHapus.action = hapus.dataset.url;
         namaHapus.textContent = hapus.dataset.nama;
@@ -173,38 +190,17 @@
       if (e.key === 'Escape') tutupSemua();
     });
 
-    // ============ TAMPILAN KOTAK / DAFTAR (diingat di browser ini) ============
-    const tombolTampil = document.querySelectorAll('[data-tampil]');
-    let tampil = 'grid';
-    try { tampil = localStorage.getItem('galeriTampil') === 'daftar' ? 'daftar' : 'grid'; } catch (e) {}
-
-    function terapkanTampil() {
-      const grid = document.getElementById('gridAlbum');
-      if (grid) grid.classList.toggle('is-daftar', tampil === 'daftar');
-      tombolTampil.forEach(b => b.classList.toggle('is-aktif', b.dataset.tampil === tampil));
-    }
-    tombolTampil.forEach(b => b.addEventListener('click', () => {
-      tampil = b.dataset.tampil;
-      try { localStorage.setItem('galeriTampil', tampil); } catch (e) {}
-      terapkanTampil();
-    }));
-    terapkanTampil();
-
-    // ============ PENCARIAN, TAB & FILTER LANGSUNG ============
+    // ============ PENCARIAN & FILTER LANGSUNG ============
     const form  = document.getElementById('formCariAlbum');
     const hasil = document.getElementById('hasilAlbum');
     const input = form.querySelector('input[name="q"]');
-    const pilih = form.querySelector('select[name="kategori"]');
-    const tipe  = document.getElementById('inputTipe');
-    const tab   = form.querySelectorAll('.gl-tab a');
+    const selectTipe = form.querySelector('select[name="tipe"]');
+    const selectKategori = form.querySelector('select[name="kategori"]');
+    const reset = document.getElementById('resetAlbum');
+
     let timer, kontrolTerakhir;
 
-    function urlPencarian() {
-      const p = new URLSearchParams(new FormData(form));
-      for (const [k, v] of [...p]) if (v === '') p.delete(k);
-      const qs = p.toString();
-      return form.action + (qs ? '?' + qs : '');
-    }
+    const urlPencarian = () => rakitUrl(form.action);
 
     async function muat(url) {
       if (kontrolTerakhir) kontrolTerakhir.abort();
@@ -221,11 +217,10 @@
         if (!baru) throw new Error('Bagian hasil tidak ditemukan');
 
         hasil.innerHTML = baru.innerHTML;
-        terapkanTampil();
         history.replaceState(null, '', url);
       } catch (e) {
         if (e.name === 'AbortError') return;
-        window.location.href = url;   // cadangan: muat halaman seperti biasa
+        window.location.href = url;
       } finally {
         if (kontrolTerakhir === saya) hasil.classList.remove('memuat');
       }
@@ -236,7 +231,8 @@
       timer = setTimeout(() => muat(urlPencarian()), 300);
     });
 
-    pilih.addEventListener('change', () => muat(urlPencarian()));
+    selectTipe.addEventListener('change', () => muat(urlPencarian()));
+    selectKategori.addEventListener('change', () => muat(urlPencarian()));
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -244,16 +240,14 @@
       muat(urlPencarian());
     });
 
-    tab.forEach(a => a.addEventListener('click', (e) => {
+    reset.addEventListener('click', (e) => {
       e.preventDefault();
-      tipe.value = a.dataset.tipe;
-      tab.forEach(t => {
-        t.classList.toggle('is-aktif', t === a);
-        if (t === a) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
-      });
       clearTimeout(timer);
+      input.value = '';
+      selectTipe.value = '';
+      selectKategori.value = '';
       muat(urlPencarian());
-    }));
+    });
 
     hasil.addEventListener('click', (e) => {
       const a = e.target.closest('.pager a');

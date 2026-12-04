@@ -60,7 +60,6 @@
 <section class="kartu kepala-halaman">
   <div>
     <h1 class="halaman-judul">Data Guru & Tenaga Pendidik</h1>
-    <p class="halaman-sub">Kelola informasi guru dan tenaga pendidik SMP Negeri 1 Loceret secara ringkas, terstruktur, dan terpadu.</p>
   </div>
 
   <div class="kepala-aksi">

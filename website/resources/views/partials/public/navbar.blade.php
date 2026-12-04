@@ -16,9 +16,6 @@
 
       <li class="nb-item-drop">
         <a href="{{ route('profil') }}" class="nb-link {{ request()->routeIs('profil') ? 'aktif' : '' }}">Profil</a>
-        <button type="button" class="nb-drop-toggle" aria-expanded="false" aria-label="Buka submenu Profil">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-        </button>
         <ul class="nb-drop">
           <li><a href="{{ route('profil') }}#visi-misi">Visi &amp; Misi</a></li>
           <li><a href="{{ route('profil') }}#identitas">Identitas &amp; Lambang</a></li>
@@ -28,9 +25,6 @@
 
       <li class="nb-item-drop">
         <a href="{{ route('akademik') }}" class="nb-link {{ request()->routeIs('akademik') ? 'aktif' : '' }}">Akademik</a>
-        <button type="button" class="nb-drop-toggle" aria-expanded="false" aria-label="Buka submenu Akademik">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-        </button>
         <ul class="nb-drop">
           <li><a href="{{ route('akademik') }}#guru">Data Guru &amp; Tenaga Pendidik</a></li>
           <li><a href="{{ route('akademik') }}#statistik">Data Ekstrakurikuler</a></li>
@@ -40,15 +34,11 @@
 
       <li class="nb-item-drop">
         <a href="{{ route('galeri') }}" class="nb-link {{ request()->routeIs('galeri') ? 'aktif' : '' }}">Galeri</a>
-        <button type="button" class="nb-drop-toggle" aria-expanded="false" aria-label="Buka submenu Galeri">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-        </button>
         <ul class="nb-drop">
           <li><a href="{{ route('galeri') }}#foto">Foto Kegiatan</a></li>
           <li><a href="{{ route('galeri') }}#video">Video Terkini</a></li>
         </ul>
       </li>
-
       <li><a href="{{ route('kontak') }}" class="nb-link {{ request()->routeIs('kontak') ? 'aktif' : '' }}">Kontak</a></li>
     </ul>
 
